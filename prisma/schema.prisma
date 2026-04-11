@@ -1,0 +1,117 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum SurveyStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum QuestionType {
+  SHORT_TEXT
+  PARAGRAPH
+  SINGLE_CHOICE
+  MULTIPLE_CHOICE
+  DROPDOWN
+  NUMERIC_SCALE
+}
+
+enum ImportDraftStatus {
+  DRAFT
+  REVIEWED
+}
+
+model Survey {
+  id          String              @id @default(cuid())
+  title       String
+  description String?
+  status      SurveyStatus        @default(DRAFT)
+  isActive    Boolean             @default(false)
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+  questions   Question[]
+  submissions Submission[]
+  importDrafts QuestionImportDraft[]
+}
+
+model Question {
+  id          String         @id @default(cuid())
+  surveyId    String
+  position    Int
+  label       String
+  description String?
+  type        QuestionType
+  required    Boolean        @default(false)
+  config      Json?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  survey      Survey         @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+  options     QuestionOption[]
+  answers     Answer[]
+
+  @@unique([surveyId, position])
+}
+
+model QuestionOption {
+  id         String   @id @default(cuid())
+  questionId String
+  position   Int
+  label      String
+  value      String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([questionId, position])
+}
+
+model QuestionImportDraft {
+  id             String            @id @default(cuid())
+  surveyId       String
+  sourceFileName String
+  rawText        String
+  items          Json
+  status         ImportDraftStatus @default(DRAFT)
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  survey         Survey            @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+}
+
+model Submission {
+  id              String   @id @default(cuid())
+  surveyId        String
+  respondentName  String
+  respondentEmail String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  survey          Survey   @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+  answers         Answer[]
+
+  @@unique([surveyId, respondentEmail])
+}
+
+model Answer {
+  id           String      @id @default(cuid())
+  submissionId String
+  questionId   String
+  textValue    String?
+  numberValue  Float?
+  jsonValue    Json?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  submission   Submission  @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  question     Question    @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([submissionId, questionId])
+}
