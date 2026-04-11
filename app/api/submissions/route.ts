@@ -1,11 +1,12 @@
-import { Prisma } from "@/lib/generated/prisma";
-import { NextResponse } from "next/server";
+import { Prisma } from "@/lib/generated/prisma/client";
+import { NextRequest, NextResponse } from "next/server";
 
 import { db } from "@/lib/db";
+import { getRequestMetadata } from "@/lib/request-metadata";
 import { getActiveSurvey } from "@/lib/surveys";
 import { submissionSchema } from "@/lib/validators/submission";
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
   const body = await request.json();
   const parsedPayload = submissionSchema.safeParse(body);
 
@@ -43,6 +44,8 @@ export async function POST(request: Request) {
     }
   }
 
+  const requestMetadata = getRequestMetadata(request);
+
   try {
     await db.$transaction(async (transaction) => {
       const submission = await transaction.submission.create({
@@ -50,6 +53,15 @@ export async function POST(request: Request) {
           surveyId: survey.id,
           respondentName: parsedPayload.data.respondentName.trim(),
           respondentEmail: parsedPayload.data.respondentEmail.trim().toLowerCase(),
+          ipAddress: requestMetadata.ipAddress,
+          userAgent: requestMetadata.userAgent,
+          browserName: requestMetadata.browserName,
+          browserVersion: requestMetadata.browserVersion,
+          deviceType: requestMetadata.deviceType,
+          deviceVendor: requestMetadata.deviceVendor,
+          deviceModel: requestMetadata.deviceModel,
+          osName: requestMetadata.osName,
+          osVersion: requestMetadata.osVersion,
         },
       });
 

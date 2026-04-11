@@ -2,7 +2,7 @@ import "server-only";
 
 import mammoth from "mammoth";
 
-import { QuestionType } from "@/lib/generated/prisma";
+import { QuestionType } from "@/lib/generated/prisma/client";
 import type { DraftImportItem } from "@/types/survey";
 
 const questionLinePattern = /^(\d+[\).\s-]+)(.+)$/i;

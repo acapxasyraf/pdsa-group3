@@ -8,6 +8,11 @@ import type { ExportRow, SurveyRecord } from "@/types/survey";
 type SubmissionForExport = {
   respondentName: string;
   respondentEmail: string;
+  ipAddress: string | null;
+  browserName: string | null;
+  browserVersion: string | null;
+  deviceType: string | null;
+  osName: string | null;
   createdAt: Date;
   answers: Array<{
     questionId: string;
@@ -45,6 +50,12 @@ function buildRows(survey: SurveyRecord, submissions: SubmissionForExport[]) {
       respondentName: submission.respondentName,
       respondentEmail: submission.respondentEmail,
       submittedAt: submission.createdAt.toISOString(),
+      ipAddress: submission.ipAddress ?? "",
+      browser: submission.browserName
+        ? [submission.browserName, submission.browserVersion].filter(Boolean).join(" ")
+        : "",
+      device: submission.deviceType ?? "",
+      operatingSystem: submission.osName ?? "",
     };
 
     for (const question of survey.questions) {

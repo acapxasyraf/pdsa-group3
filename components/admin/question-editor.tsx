@@ -32,10 +32,14 @@ type EditableQuestion = {
 
 type QuestionEditorProps = {
   surveyId: string;
+  editorMode?: "draft" | "published";
+  editorTitle?: string;
+  saveButtonLabel?: string;
   initialTitle: string;
   initialDescription: string | null;
   initialQuestions: SurveyQuestion[];
   importItems?: DraftImportItem[];
+  publishDisabled?: boolean;
 };
 
 const typeOptions = [
@@ -76,10 +80,14 @@ function normalizeImportItem(item: DraftImportItem, index: number): EditableQues
 
 export function QuestionEditor({
   surveyId,
+  editorMode = "draft",
+  editorTitle = "Draft survey details",
+  saveButtonLabel = "Save draft",
   initialTitle,
   initialDescription,
   initialQuestions,
   importItems = [],
+  publishDisabled = false,
 }: QuestionEditorProps) {
   const router = useRouter();
   const fallbackQuestions = useMemo(
@@ -149,6 +157,7 @@ export function QuestionEditor({
 
     const payload = {
       surveyId,
+      editorMode,
       title,
       description,
       questions: questions.map((question, index) => ({
@@ -188,7 +197,11 @@ export function QuestionEditor({
         return false;
       }
 
-      setMessage("Draft survey saved.");
+      setMessage(
+        editorMode === "published"
+          ? "Published survey updated."
+          : "Draft survey saved.",
+      );
       router.refresh();
       return true;
     } catch {
@@ -238,7 +251,7 @@ export function QuestionEditor({
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle>Draft survey details</CardTitle>
+          <CardTitle>{editorTitle}</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-4">
           <div className="space-y-2">
@@ -378,13 +391,13 @@ export function QuestionEditor({
           Add question
         </Button>
         <Button type="button" onClick={saveDraft} disabled={isSaving || isPublishing}>
-          {isSaving ? "Saving..." : "Save draft"}
+          {isSaving ? "Saving..." : saveButtonLabel}
         </Button>
         <Button
           type="button"
           variant="secondary"
           onClick={publishDraft}
-          disabled={isSaving || isPublishing}
+          disabled={publishDisabled || isSaving || isPublishing}
         >
           {isPublishing ? "Publishing..." : "Publish survey"}
         </Button>

@@ -93,6 +93,15 @@ model Submission {
   surveyId        String
   respondentName  String
   respondentEmail String
+  ipAddress       String?
+  userAgent       String?
+  browserName     String?
+  browserVersion  String?
+  deviceType      String?
+  deviceVendor    String?
+  deviceModel     String?
+  osName          String?
+  osVersion       String?
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
   survey          Survey   @relation(fields: [surveyId], references: [id], onDelete: Cascade)

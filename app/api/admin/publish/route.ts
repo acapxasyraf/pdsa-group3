@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { getAdminSession } from "@/lib/auth";
-import { SurveyStatus } from "@/lib/generated/prisma";
+import { SurveyStatus } from "@/lib/generated/prisma/client";
 import { db } from "@/lib/db";
 import { publishSurveySchema } from "@/lib/validators/survey";
 
@@ -45,43 +45,47 @@ export async function POST(request: Request) {
   }
 
   await db.$transaction(async (transaction) => {
-    await transaction.survey.updateMany({
-      data: { isActive: false },
-    });
+    try {
+      await transaction.survey.updateMany({
+        data: { isActive: false },
+      });
 
-    await transaction.survey.update({
-      where: { id: draftSurvey.id },
-      data: {
-        status: SurveyStatus.PUBLISHED,
-        isActive: true,
-      },
-    });
-
-    await transaction.survey.create({
-      data: {
-        title: draftSurvey.title,
-        description: draftSurvey.description,
-        status: SurveyStatus.DRAFT,
-        isActive: false,
-        questions: {
-          create: draftSurvey.questions.map((question) => ({
-            position: question.position,
-            label: question.label,
-            description: question.description,
-            type: question.type,
-            required: question.required,
-            config: question.config ?? undefined,
-            options: {
-              create: question.options.map((option) => ({
-                position: option.position,
-                label: option.label,
-                value: option.value,
-              })),
-            },
-          })),
+      await transaction.survey.update({
+        where: { id: draftSurvey.id },
+        data: {
+          status: SurveyStatus.PUBLISHED,
+          isActive: true,
         },
-      },
-    });
+      });
+
+      await transaction.survey.create({
+        data: {
+          title: draftSurvey.title,
+          description: draftSurvey.description,
+          status: SurveyStatus.DRAFT,
+          isActive: false,
+          questions: {
+            create: draftSurvey.questions.map((question) => ({
+              position: question.position,
+              label: question.label,
+              description: question.description,
+              type: question.type,
+              required: question.required,
+              config: question.config ?? undefined,
+              options: {
+                create: question.options.map((option) => ({
+                  position: option.position,
+                  label: option.label,
+                  value: option.value,
+                })),
+              },
+            })),
+          },
+        },
+      });
+    } catch (error) {
+      throw error;
+    }
   });
 
   return NextResponse.json({ message: "Survey published successfully." });

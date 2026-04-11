@@ -1,9 +1,18 @@
 import "server-only";
 
-import { QuestionType } from "@/lib/generated/prisma";
-import type { AnalyticsSnapshot, SurveyRecord } from "@/types/survey";
+import { QuestionType } from "@/lib/generated/prisma/client";
+import type { AnalyticsSnapshot, DashboardInsights, SurveyRecord } from "@/types/survey";
 
 type SubmissionForAnalytics = {
+  id: string;
+  surveyId?: string;
+  respondentName: string;
+  respondentEmail: string;
+  surveyTitle?: string;
+  ipAddress?: string | null;
+  browserName?: string | null;
+  browserVersion?: string | null;
+  deviceType?: string | null;
   createdAt: Date;
   answers: Array<{
     questionId: string;
@@ -93,5 +102,67 @@ export function buildAnalyticsSnapshot(
           ) * 100,
     lastSubmissionAt: submissions.at(-1)?.createdAt ?? null,
     questionSummaries,
+  };
+}
+
+function getTopLabel(entries: Array<string | null | undefined>, fallback: string) {
+  const counts = new Map<string, number>();
+
+  for (const entry of entries) {
+    const normalizedEntry = entry?.trim();
+
+    if (!normalizedEntry) {
+      continue;
+    }
+
+    counts.set(normalizedEntry, (counts.get(normalizedEntry) ?? 0) + 1);
+  }
+
+  const topEntry = [...counts.entries()].sort((left, right) => right[1] - left[1])[0];
+
+  return topEntry ? `${topEntry[0]} (${topEntry[1]})` : fallback;
+}
+
+export function buildDashboardInsights(
+  submissions: SubmissionForAnalytics[],
+  activeSurveyId: string | null,
+): DashboardInsights {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  return {
+    totalSubmissions: submissions.length,
+    submissionsToday: submissions.filter((submission) => submission.createdAt >= today).length,
+    activeSurveyResponses: activeSurveyId
+      ? submissions.filter((submission) => submission.surveyId === activeSurveyId).length
+      : 0,
+    topBrowser: getTopLabel(
+      submissions.map((submission) =>
+        submission.browserName
+          ? [submission.browserName, submission.browserVersion].filter(Boolean).join(" ")
+          : null,
+      ),
+      "No browser data",
+    ),
+    topDevice: getTopLabel(
+      submissions.map((submission) => submission.deviceType),
+      "No device data",
+    ),
+    uniqueIps: new Set(
+      submissions.map((submission) => submission.ipAddress).filter(Boolean),
+    ).size,
+    latestSubmissionAt: submissions[0]?.createdAt ?? null,
+    recentSubmissions: submissions.slice(0, 5).map((submission) => ({
+      id: submission.id,
+      respondentName: submission.respondentName,
+      respondentEmail: submission.respondentEmail,
+      surveyTitle: submission.surveyTitle ?? "Untitled survey",
+      createdAt: submission.createdAt,
+      browser: submission.browserName
+        ? [submission.browserName, submission.browserVersion].filter(Boolean).join(" ")
+        : "Unknown browser",
+      device: submission.deviceType ?? "Unknown device",
+      ipAddress: submission.ipAddress ?? null,
+    })),
   };
 }

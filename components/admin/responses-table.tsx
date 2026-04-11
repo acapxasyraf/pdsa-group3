@@ -15,6 +15,10 @@ type ResponsesTableProps = {
     respondentName: string;
     respondentEmail: string;
     createdAt: Date;
+    surveyTitle: string;
+    browser: string;
+    device: string;
+    ipAddress: string;
     answersPreview: string;
   }>;
 };
@@ -35,7 +39,11 @@ export function ResponsesTable({ rows }: ResponsesTableProps) {
           <TableRow>
             <TableHead>Name</TableHead>
             <TableHead>Email</TableHead>
+            <TableHead>Survey</TableHead>
             <TableHead>Submitted</TableHead>
+            <TableHead>Browser</TableHead>
+            <TableHead>Device</TableHead>
+            <TableHead>IP Address</TableHead>
             <TableHead>Answer preview</TableHead>
           </TableRow>
         </TableHeader>
@@ -44,7 +52,11 @@ export function ResponsesTable({ rows }: ResponsesTableProps) {
             <TableRow key={row.id}>
               <TableCell>{row.respondentName}</TableCell>
               <TableCell>{row.respondentEmail}</TableCell>
+              <TableCell>{row.surveyTitle}</TableCell>
               <TableCell>{format(row.createdAt, "PPpp")}</TableCell>
+              <TableCell>{row.browser}</TableCell>
+              <TableCell>{row.device}</TableCell>
+              <TableCell>{row.ipAddress}</TableCell>
               <TableCell className="max-w-md text-sm text-muted-foreground">
                 {row.answersPreview}
               </TableCell>

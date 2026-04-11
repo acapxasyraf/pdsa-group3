@@ -28,9 +28,13 @@ export default async function AdminResponsesPage() {
   }
 
   const submissions = await db.submission.findMany({
-    where: { surveyId: activeSurvey.id },
     orderBy: { createdAt: "desc" },
     include: {
+      survey: {
+        select: {
+          title: true,
+        },
+      },
       answers: {
         include: {
           question: true,
@@ -44,6 +48,17 @@ export default async function AdminResponsesPage() {
     respondentName: submission.respondentName,
     respondentEmail: submission.respondentEmail,
     createdAt: submission.createdAt,
+    surveyTitle: submission.survey.title,
+    browser: submission.browserName
+      ? [submission.browserName, submission.browserVersion].filter(Boolean).join(" ")
+      : "Unknown browser",
+    device: [
+      submission.deviceType,
+      submission.osName,
+    ]
+      .filter(Boolean)
+      .join(" · ") || "Unknown device",
+    ipAddress: submission.ipAddress ?? "Unavailable",
     answersPreview: submission.answers
       .map((answer) => {
         const rawValue =
@@ -66,7 +81,7 @@ export default async function AdminResponsesPage() {
         <Badge variant="outline">Responses</Badge>
         <h2 className="text-3xl font-semibold tracking-tight">Respondent answers</h2>
         <p className="text-muted-foreground">
-          Review participant identity details and inspect their submitted responses.
+          Review participant identity details, survey version, response metadata, and submitted answers.
         </p>
       </div>
 

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { ImportDraftStatus, SurveyStatus } from "@/lib/generated/prisma";
+import { ImportDraftStatus, SurveyStatus } from "@/lib/generated/prisma/client";
 import { db } from "@/lib/db";
 import type { DraftImportItem, ImportDraftRecord, SurveyQuestionConfig, SurveyRecord } from "@/types/survey";
 
@@ -87,6 +87,27 @@ export async function getActiveSurvey() {
           },
         },
         orderBy: { position: "asc" },
+      },
+    },
+  });
+
+  return survey ? mapSurveyRecord(survey) : null;
+}
+
+export async function getSurveyById(surveyId: string) {
+  const survey = await db.survey.findUnique({
+    where: { id: surveyId },
+    include: {
+      questions: {
+        include: {
+          options: {
+            orderBy: { position: "asc" },
+          },
+        },
+        orderBy: { position: "asc" },
+      },
+      importDrafts: {
+        orderBy: { createdAt: "desc" },
       },
     },
   });

@@ -1,4 +1,4 @@
-import { QuestionType } from "@/lib/generated/prisma";
+import { QuestionType } from "@/lib/generated/prisma/client";
 import { z } from "zod";
 
 const optionSchema = z.object({
@@ -15,6 +15,7 @@ const configSchema = z.object({
 
 export const questionEditorSchema = z.object({
   surveyId: z.string().min(1, "Survey id is required."),
+  editorMode: z.enum(["draft", "published"]).default("draft"),
   title: z.string().min(1, "Survey title is required."),
   description: z.string().trim().optional().nullable(),
   questions: z

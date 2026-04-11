@@ -1,4 +1,4 @@
-import type { ImportDraftStatus, QuestionType, SurveyStatus } from "@/lib/generated/prisma";
+import type { ImportDraftStatus, QuestionType, SurveyStatus } from "@/lib/generated/prisma/client";
 
 export type SurveyQuestionConfig = {
   min?: number;
@@ -66,6 +66,18 @@ export type SubmissionPayload = {
   }>;
 };
 
+export type SubmissionMetadata = {
+  ipAddress: string | null;
+  userAgent: string | null;
+  browserName: string | null;
+  browserVersion: string | null;
+  deviceType: string | null;
+  deviceVendor: string | null;
+  deviceModel: string | null;
+  osName: string | null;
+  osVersion: string | null;
+};
+
 export type AnalyticsQuestionSummary = {
   questionId: string;
   label: string;
@@ -92,9 +104,33 @@ export type AnalyticsSnapshot = {
   questionSummaries: AnalyticsQuestionSummary[];
 };
 
+export type DashboardInsights = {
+  totalSubmissions: number;
+  submissionsToday: number;
+  activeSurveyResponses: number;
+  topBrowser: string;
+  topDevice: string;
+  uniqueIps: number;
+  latestSubmissionAt: Date | null;
+  recentSubmissions: Array<{
+    id: string;
+    respondentName: string;
+    respondentEmail: string;
+    surveyTitle: string;
+    createdAt: Date;
+    browser: string;
+    device: string;
+    ipAddress: string | null;
+  }>;
+};
+
 export type ExportRow = {
   respondentName: string;
   respondentEmail: string;
   submittedAt: string;
+  ipAddress: string;
+  browser: string;
+  device: string;
+  operatingSystem: string;
   [questionLabel: string]: string;
 };
