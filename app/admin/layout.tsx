@@ -38,7 +38,7 @@ export default async function AdminLayout({
           </div>
         </div>
       </header>
-      <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
+      <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 rounded-[2rem] bg-background/80 px-4 py-6 shadow-sm ring-1 ring-foreground/8 backdrop-blur-sm sm:px-6 lg:px-8">
         <nav className="flex flex-wrap gap-2">
           {adminLinks.map((link) => (
             <Button key={link.href} asChild variant="outline" size="sm">
